@@ -36,7 +36,7 @@ class _EqualizerBarsState extends State<EqualizerBars> with SingleTickerProvider
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1350),
     );
     if (widget.isPlaying) {
       _controller.repeat();
@@ -61,8 +61,9 @@ class _EqualizerBarsState extends State<EqualizerBars> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final primary = widget.color ?? Theme.of(context).colorScheme.primary;
-    final secondary = widget.secondaryColor ?? Theme.of(context).colorScheme.secondary;
+    final scheme = Theme.of(context).colorScheme;
+    final primary = widget.color ?? scheme.primary;
+    final secondary = widget.secondaryColor ?? scheme.secondary;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -74,27 +75,44 @@ class _EqualizerBarsState extends State<EqualizerBars> with SingleTickerProvider
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: List.generate(widget.barCount, (index) {
-              final wave1 = math.sin(phase * (1 + (index % 3)) + index * 0.85);
-              final wave2 = math.cos(phase * 2.0 + index * 1.3);
+              final wave1 = math.sin(phase * (1 + (index % 3)) + index * 0.88);
+              final wave2 = math.cos(phase * 2.0 + index * 1.35);
+              final wave3 = math.sin(phase * 3.0 - index * 0.65);
+              final combined = wave1 * 0.5 + wave2 * 0.34 + wave3 * 0.16;
               final normalized = widget.isPlaying
-                  ? (((wave1 * 0.6 + wave2 * 0.4) + 1) / 2).clamp(0.14, 1.0)
+                  ? ((combined + 1) / 2).clamp(0.16, 1.0)
                   : (0.18 + (index % 3) * 0.08);
               final barHeight = (widget.height * normalized * widget.presetFactor).clamp(
-                widget.height * 0.14,
+                widget.height * 0.15,
                 widget.height,
               );
               final t = widget.barCount > 1 ? index / (widget.barCount - 1) : 0.0;
-              final barColor = Color.lerp(primary, secondary, t) ?? primary;
+              final baseColor = Color.lerp(primary, secondary, t) ?? primary;
+              final peakColor = Color.lerp(baseColor, Colors.white, 0.28) ?? baseColor;
 
               return Padding(
                 padding: EdgeInsets.symmetric(horizontal: widget.spacing / 2),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 90),
+                  duration: Duration(milliseconds: widget.isPlaying ? 85 : 200),
+                  curve: Curves.easeOutCubic,
                   width: widget.barWidth,
                   height: barHeight,
                   decoration: BoxDecoration(
-                    color: barColor,
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [baseColor, peakColor],
+                    ),
                     borderRadius: BorderRadius.circular(widget.barWidth),
+                    boxShadow: widget.isPlaying
+                        ? [
+                            BoxShadow(
+                              color: baseColor.withValues(alpha: 0.48),
+                              blurRadius: 6,
+                              spreadRadius: 0.2,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               );
