@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/network/api_exception.dart';
 import '../core/storage/preferences_service.dart';
 import '../core/storage/token_storage.dart';
 import '../data/repositories/auth_repository.dart';
@@ -121,15 +120,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } else {
         state = state.copyWith(status: AuthStatus.authenticated, user: user);
       }
-    } on ApiException catch (e) {
-      if (e.statusCode == 401 || e.statusCode == 403) {
-        await _tokens.clearTokens();
+    } catch (_) {
+      final stillHasSession = await _tokens.hasSession();
+      if (!stillHasSession) {
         state = state.copyWith(status: AuthStatus.unauthenticated, clearUser: true);
       } else {
-        state = state.copyWith(status: AuthStatus.unauthenticated, clearUser: true);
+        state = state.copyWith(
+          status: bioEnabled && bioAvailable ? AuthStatus.biometricLocked : AuthStatus.authenticated,
+        );
       }
-    } catch (_) {
-      state = state.copyWith(status: AuthStatus.unauthenticated, clearUser: true);
     }
   }
 
@@ -227,12 +226,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String email,
     required String code,
     required String newPassword,
-  }) {
-    return _authRepo.confirmPasswordReset(
+  }) async {
+    await _authRepo.confirmPasswordReset(
       email: email.trim(),
       code: code.trim(),
       newPassword: newPassword,
     );
+    await _prefs.setBiometricEnabled(false);
+    await _tokens.clearBiometricCredentials();
+    state = state.copyWith(biometricEnabled: false, hasBiometricCredentials: false);
   }
 
   Future<bool> setBiometricEnabled(bool enable, {String? password}) async {

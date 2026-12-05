@@ -61,9 +61,9 @@ lib/
 
 ## پیش‌نیازها
 
-- **Flutter SDK**: نسخه `3.24` یا جدیدتر (تست‌شده با `Flutter 3.50.1` / `Dart 3.14.0`)
+- **Flutter SDK**: نسخه `3.38` یا جدیدتر / **Dart SDK**: `^3.10.0` (تست‌شده با `Flutter 3.50.1` / `Dart 3.14.0`)
 - **Java JDK**: نسخه `17`
-- **Android SDK**: `compileSdk` سازگار با Android 15/16 (`minSdk 23`)
+- **Android SDK**: `compileSdk` سازگار با Android 15/16 (`minSdk 24`)
 
 ---
 
@@ -92,6 +92,25 @@ flutter build apk --release --target-platform android-arm64
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
+
+### امضای نسخه ریلیز (Release Signing)
+
+برای امضای نسخه ریلیز با کلید اختصاصی (به‌جای کلید دیباگ):
+
+۱. ساخت فایل کلید خارج از مخزن گیت:
+```bash
+keytool -genkey -v -keystore ~/soundify-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias soundify
+```
+
+۲. ایجاد فایل `android/key.properties` (در `.gitignore` قرار دارد و نباید Commit شود):
+```properties
+storePassword=<STORE_PASSWORD>
+keyPassword=<KEY_PASSWORD>
+keyAlias=soundify
+storeFile=<ABSOLUTE_PATH_TO_KEYSTORE_JKS>
+```
+
+در صورت نبودن فایل `android/key.properties`، بیلد به‌صورت خودکار به `debug` fallback می‌کند.
 
 ---
 

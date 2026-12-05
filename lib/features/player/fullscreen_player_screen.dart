@@ -600,7 +600,15 @@ class _FullscreenPlayerScreenState extends ConsumerState<FullscreenPlayerScreen>
                               ),
                             ),
                             TextButton(
-                              onPressed: () => ref.read(playerProvider.notifier).togglePlayPause(),
+                              onPressed: () {
+                                if (state.queue.isNotEmpty) {
+                                  ref
+                                      .read(playerProvider.notifier)
+                                      .playTracks(state.queue, initialIndex: state.currentIndex);
+                                } else {
+                                  ref.read(playerProvider.notifier).togglePlayPause();
+                                }
+                              },
                               child: const Text('تلاش مجدد'),
                             ),
                           ],
