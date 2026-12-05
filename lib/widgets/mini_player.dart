@@ -260,6 +260,24 @@ class MiniPlayer extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  tooltip: 'بستن پخش',
+                                  onPressed: () => ref.read(playerProvider.notifier).stop(),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: isDark
+                                        ? Colors.white.withValues(alpha: 0.08)
+                                        : const Color(0xFF0F172A).withValues(alpha: 0.05),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    size: 19,
+                                    color: scheme.onSurface.withValues(alpha: 0.72),
+                                  ),
+                                ),
                               ],
                             ),
                           ),

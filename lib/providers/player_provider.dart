@@ -257,8 +257,12 @@ class PlayerNotifier extends StateNotifier<AudioPlayerUiState> {
   Future<void> cycleLoopMode() => _service.cycleLoopMode();
 
   Future<void> stop() async {
-    await _service.stop();
     state = const AudioPlayerUiState();
+    try {
+      await _service.stop();
+    } finally {
+      state = const AudioPlayerUiState();
+    }
   }
 
   void clearError() {

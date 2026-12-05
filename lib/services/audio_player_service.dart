@@ -115,8 +115,9 @@ class AudioPlayerService {
   }
 
   Future<void> stop() async {
-    await player.stop();
     _queue = const [];
+    await player.stop();
+    await player.clearAudioSources();
   }
 
   Future<void> dispose() => player.dispose();
